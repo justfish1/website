@@ -76,6 +76,7 @@ footer{border-top:1px solid var(--b);padding:2rem 1rem;text-align:center;color:v
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ol{padding-inline-start:1.3rem;margin-top:.6rem;display:grid;gap:.45rem;font-size:.94rem}.sp{font:inherit;color:inherit}
 .cy3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem}.ph2{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem}.bd2{font-size:.8rem;font-weight:800;padding:.1rem .6rem;border-radius:99px;border:1.5px solid var(--k,var(--b))}.bd2.g{--k:var(--gr)}.bd2.a{--k:var(--am)}.bd2.r{--k:var(--rd)}.pc details{margin-top:.6rem;font-size:.88rem}.pc summary{cursor:pointer;color:var(--ac);font-weight:700}.pc details p{margin-top:.4rem;color:var(--mu)}.pc .is:empty{display:none}.lr{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.4rem 0;border-bottom:1px solid var(--b);font-size:.88rem}.lr .pm{width:24px;height:24px;font-size:.75rem;background:var(--rd);margin-inline-start:auto}
+.mc{flex-direction:column;align-items:stretch;gap:.4rem}.mh{display:flex;align-items:center;gap:.5rem}.mr{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}.ln{width:70px;padding:.3rem .5rem;border-radius:10px;border:1px solid var(--b);background:var(--bg2);color:var(--tx)}.cc2{display:flex;align-items:center;gap:.5rem}.mc b{font-size:.92rem}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ Trichogaster lalius|جورامي قزم|Dwarf Gourami|6|9|22|28|6|7.5|lab|2|1||6
 Trichopodus trichopterus|جورامي أزرق (ثلاثي البقع)|Three Spot Gourami|12|15|22|28|6|8|lab|2|1||150|40|1
 Macropodus opercularis|سمكة الفردوس|Paradise Fish|8|10|16|26|6|8|lab|2|1||100|30|1
 Helostoma temminkii|جورامي التقبيل|Kissing Gourami|20|30|22|28|6.5|7.5|lab|2|1||300|100|1
-Carassius auratus|سمكة ذهبية مزخرفة (أوراندا / ريوكين)|Fancy Goldfish (Oranda / Ryukin)|15|20|18|24|7|8|cyp|1|0|c|75|40|1
+Carassius auratus|سمكة ذهبية فانتيل (مزخرفة)|Fantail (Fancy) Goldfish|15|20|18|24|7|8|cyp|1|0|c|75|40|1
 Carassius auratus|سمكة ذهبية عادية (كوميت)|Common / Comet Goldfish|25|35|10|24|7|8|cyp|1|0|cpj|300|150|1
 Cyprinus rubrofuscus|كوي|Koi|60|90|5|25|7|8.5|cyp|2|0|cj|3800|1000|1
 Danio rerio|دانيو مخطط (زيبرا)|Zebra Danio|4|5|18|25|6.5|7.5|dan|1|0|n|40|4|6
@@ -198,7 +199,7 @@ async function summary(s,lg){const key=s.sci+lg;if(EX[key])return EX[key];
  return{ex:'',fb:false}}
 // ---- compatibility
 const sel=new Set();
-function pair(a,b){let sc=100,is=[];const add=(l,m,d)=>{sc-=d;is.push([l,m])};
+function pair(a,b,la,lb){let sc=100,is=[];const add=(l,m,d)=>{sc-=d;is.push([l,m])};
  if((a.g==='mar')!==(b.g==='mar'))add('r','ماء مالح مع عذب — لا يمكن الجمع بينهما|Saltwater and freshwater cannot be combined',100);
  const to=Math.min(a.t2,b.t2)-Math.max(a.t1,b.t1);
  if(to<0)add('r',`نطاق الحرارة مختلف (${a.t1}-${a.t2}° مقابل ${b.t1}-${b.t2}°)|Temperature ranges differ (${a.t1}-${a.t2}° vs ${b.t1}-${b.t2}°)`,60);else if(to<2)add('a','نطاق حرارة مشترك ضيّق|Narrow shared temperature range',15);
@@ -209,8 +210,8 @@ function pair(a,b){let sc=100,is=[];const add=(l,m,d)=>{sc-=d;is.push([l,m])};
  if(a.tm==2&&b.tm==2)add('r','الاثنان عدوانيان — قتال على المساحة|Both aggressive — territorial fights',35);
  else if(hi.tm==2)add('r',`${nm(hi)} عدواني وسيضايق ${nm(lo)}|${nm(hi)} is aggressive and will harass ${nm(lo)}`,45);
  else if(hi.tm==1&&lo.tm==0)add('a',`${nm(hi)} شبه عدواني وقد يضايق ${nm(lo)}|${nm(hi)} is semi-aggressive and may bother ${nm(lo)}`,12);
- const big=a.av>=b.av?a:b,sm=big===a?b:a,r=big.av/sm.av;
- if(big.pr&&r>=2.5)add('r',`${nm(big)} (${sz(big)} سم) قد يأكل ${nm(sm)} (${sz(sm)} سم)|${nm(big)} (${sz(big)} cm) may eat ${nm(sm)} (${sz(sm)} cm)`,70);else if(r>=4)add('r','فرق الحجم كبير جدًا وقد يُبتلع الأصغر|Huge size gap; the smaller may be swallowed',50);
+ const A=la||a.av,B=lb||b.av,big=A>=B?a:b,sm=big===a?b:a,hiL=Math.max(A,B),loL=Math.min(A,B),r=hiL/loL;
+ if(big.pr&&r>=2.5)add('r',`${nm(big)} (${hiL} سم) قد يأكل ${nm(sm)} (${loL} سم)|${nm(big)} (${hiL} cm) may eat ${nm(sm)} (${loL} cm)`,70);else if(r>=4)add('r','فرق الحجم كبير جدًا وقد يُبتلع الأصغر|Huge size gap; the smaller may be swallowed',50);
  [[a,b],[b,a]].forEach(([x,y])=>{if(x.f.includes('n')&&y.f.includes('l'))add('r',`${nm(x)} ينهش زعانف ${nm(y)} الطويلة|${nm(x)} nips ${nm(y)}'s long fins`,35)});
  return{sc:cl(sc,0,100),is}}
 function rCompat(){const c=[...sel].map(i=>S[i]),o=$('#cr');
@@ -222,24 +223,31 @@ function rCompat(){const c=[...sel].map(i=>S[i]),o=$('#cr');
  o.innerHTML=`<div class="vd ${k[0]}"><div class="ring" style="--p:${w}"><i>${w}%</i></div><div><b style="font-size:1.25rem">${T(k[1])}</b><div style="color:var(--mu)">${T('احسب حجم الحوض من تبويب حاسبة الحوض|Use the Stocking tab for tank size')}</div></div></div>`+h}
 function bCompat(){const q=$('#cq').value.toLowerCase().trim();$('#cc').innerHTML=S.map((s,i)=>({s,i})).filter(x=>sel.has(x.i)||hit(x.s,q)).slice(0,60).map(x=>`<button class="chip${sel.has(x.i)?' on':''}" data-i="${x.i}">${ph(x.s)}${nm(x.s)}</button>`).join('');watch($('#cc'))}
 $('#cc').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);bCompat();rCompat()};$('#cq').oninput=bCompat;
-// ---- stocking (required = sum(n*litresPerFish) + largest minimum-tank overhead)
-const cnt={};
-const capOf=(s,L)=>L<s.mn?0:Math.floor((L-(s.mn-s.lf))/s.lf);
-function rStock(){const L=+$('#lit').value,q=$('#sq').value.toLowerCase().trim();$('#lv').textContent=L;
+// ---- stocking: based on the CURRENT length (cm) chosen for each species (future growth ignored)
+const cnt={},len={};
+const cOf=s=>s.g==='mar'?3:(s.g==='cic'&&s.f.includes('p'))?2.5:({tet:1.5,dan:1.5,liv:1.6,bar:1.8,lab:1.8,cor:1.6,loa:1.8,cat:2.5,cyp:2,cic:2,oth:s.pr?3:2})[s.g]||2; // litres of water per cm of fish
+const lenOf=i=>len[i]||(S[i].a>=15?10:S[i].a),clOf=i=>cOf(S[i])*lenOf(i);
+const flOf=i=>Math.max(8,Math.round(S[i].mn*Math.pow(Math.min(1,lenOf(i)/S[i].av),1.5))); // minimum tank at this size
+const maxOf=(i,L)=>L<flOf(i)?0:Math.floor(L/clOf(i));
+const mxTxt=(i,L)=>`${T('حتى|up to')} <b>${maxOf(i,L)}</b> ${T('سمكة بهذا الطول|fish at this length')}`;
+function rSum(){const L=+$('#lit').value;$('#lv').textContent=L;
  const ch=S.map((s,i)=>({s,i,n:cnt[i]||0})).filter(x=>x.n),tot=ch.reduce((a,x)=>a+x.n,0);
- const need=ch.length?ch.reduce((a,x)=>a+x.n*x.s.lf,0)+Math.max(...ch.map(x=>x.s.mn-x.s.lf)):0,ld=Math.round(need/L*100),k=ld<=85?'var(--gr)':ld<=100?'var(--am)':'var(--rd)';
+ const need=ch.length?Math.round(Math.max(ch.reduce((a,x)=>a+x.n*clOf(x.i),0),...ch.map(x=>flOf(x.i)))):0,ld=Math.round(need/L*100),k=ld<=85?'var(--gr)':ld<=100?'var(--am)':'var(--rd)';
  $('#lb').style.width=Math.min(ld,100)+'%';$('#lb').style.setProperty('--k',k);$('#lt').style.color=k;
- $('#lt').textContent=tot?`${ld}% — ${T('المطلوب ≈|Needed ≈')} ${need} L — ${ld<=85?T('مريح ✅|Comfortable ✅'):ld<=100?T('شبه ممتلئ ⚠️|Nearly full ⚠️'):T('مزدحم ❌|Overstocked ❌')}`:T('أضف أسماكًا لترى الحمل.|Add fish to see the load.');
+ $('#lt').textContent=tot?`${ld}% — ${T('المطلوب ≈|Needed ≈')} ${need} L — ${ld<=85?T('مريح ✅|Comfortable ✅'):ld<=100?T('شبه ممتلئ ⚠️|Nearly full ⚠️'):T('مزدحم ❌|Overstocked ❌')}`:T('أضف أسماكًا واكتب طول كل نوع لترى الحمل.|Add fish and set each length to see the load.');
  const w=[];ch.forEach(x=>{const s=x.s;
-  if(L<s.mn)w.push(['r',`${nm(s)}: الحوض أقل من الحد الأدنى (${s.mn} لتر)|${nm(s)}: tank is below the minimum (${s.mn} L)`]);
+  if(L<flOf(x.i))w.push(['r',`${nm(s)}: الحوض أقل من الحد الأدنى لهذا الحجم (${flOf(x.i)} لتر)|${nm(s)}: tank is below the minimum for this size (${flOf(x.i)} L)`]);
   if(s.sc>1&&x.n<s.sc)w.push(['a',`${nm(s)}: تحتاج مجموعة لا تقل عن ${s.sc} أسماك|${nm(s)}: needs a group of at least ${s.sc}`]);
   if(s.f.includes('s')&&x.n>1)w.push(['r',`${nm(s)}: تُربّى سمكة واحدة فقط من النوع لأن الذكور تتقاتل حتى الموت|${nm(s)}: keep only ONE per tank; they fight to the death`]);
-  if(s.f.includes('j'))w.push(['a',`${nm(s)}: تُباع صغيرة لكنها تصل ${sz(s)} سم — احسب على حجم البالغ|${nm(s)}: sold small but reaches ${sz(s)} cm — plan for adult size`]);
   if(s.f.includes('b'))w.push(['a',`${nm(s)}: تحتاج ماءً قليل الملوحة عند البلوغ|${nm(s)}: needs brackish water as an adult`])});
- for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++){const r=pair(ch[i].s,ch[j].s).is.find(x=>x[0]==='r');if(r)w.push(['r',`${nm(ch[i].s)} + ${nm(ch[j].s)}: ${T(r[1])}`])}
- $('#sw').innerHTML=w.map(x=>`<div class="is ${x[0]}">${x[1].includes('|')?T(x[1]):x[1]}</div>`).join('');
- $('#cg').innerHTML=S.map((s,i)=>({s,i})).filter(x=>(cnt[x.i]||0)||hit(x.s,q)).slice(0,48).map(x=>{const n=cnt[x.i]||0;return`<div class="mc${n?' on':''}">${ph(x.s)}<span style="flex:1">${nm(x.s)}<br><small style="color:var(--mu)">${sz(x.s)} cm · ${T('أقل حوض|min')} ${x.s.mn} L · ${T('حتى|max')} ${capOf(x.s,L)}</small></span><button class="pm" data-i="${x.i}" data-d="-1" aria-label="-">−</button><b>${n}</b><button class="pm" data-i="${x.i}" data-d="1" aria-label="+">+</button></div>`}).join('');watch($('#cg'))}
-$('#cg').onclick=e=>{const b=e.target.closest('.pm');if(!b)return;cnt[b.dataset.i]=Math.max(0,(cnt[b.dataset.i]||0)+ +b.dataset.d);rStock()};$('#lit').oninput=rStock;$('#sq').oninput=rStock;
+ for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++){const r=pair(ch[i].s,ch[j].s,lenOf(ch[i].i),lenOf(ch[j].i)).is.find(x=>x[0]==='r');if(r)w.push(['r',`${nm(ch[i].s)} + ${nm(ch[j].s)}: ${T(r[1])}`])}
+ $('#sw').innerHTML=w.map(x=>`<div class="is ${x[0]}">${x[1].includes('|')?T(x[1]):x[1]}</div>`).join('')}
+function rGrid(){const L=+$('#lit').value,q=$('#sq').value.toLowerCase().trim();
+ $('#cg').innerHTML=S.map((s,i)=>({s,i})).filter(x=>(cnt[x.i]||0)||hit(x.s,q)).slice(0,48).map(x=>{const n=cnt[x.i]||0,i=x.i;return`<div class="mc${n?' on':''}"><div class="mh">${ph(x.s)}<b>${nm(x.s)}</b></div><div class="mr"><label>${T('الطول الحالي|Current length')} <input class="ln" type="number" data-i="${i}" min="1" max="${x.s.b}" step="0.5" value="${lenOf(i)}" inputmode="decimal"> cm</label></div><div class="mr"><small id="mx${i}">${mxTxt(i,L)}</small><span class="cc2"><button class="pm" data-i="${i}" data-d="-1" aria-label="-">−</button><b>${n}</b><button class="pm" data-i="${i}" data-d="1" aria-label="+">+</button></span></div></div>`}).join('');watch($('#cg'))}
+function rStock(){rGrid();rSum()}
+$('#cg').onclick=e=>{const b=e.target.closest('.pm');if(!b)return;cnt[b.dataset.i]=Math.max(0,(cnt[b.dataset.i]||0)+ +b.dataset.d);rStock()};
+$('#cg').oninput=e=>{const x=e.target.closest('.ln');if(!x)return;const i=+x.dataset.i;len[i]=cl(parseFloat(x.value)||1,1,S[i].b);const m=$('#mx'+i);if(m)m.innerHTML=mxTxt(i,+$('#lit').value);rSum()};
+$('#lit').oninput=rStock;$('#sq').oninput=rStock;
 // ---- diseases: name | symptoms | cause | steps
 const SY=`ws|بقع بيضاء كالملح|White salt-like spots
 gd|غبار ذهبي على الجلد|Gold dust on skin
