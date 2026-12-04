@@ -93,8 +93,8 @@ ol{padding-inline-start:1.3rem;margin-top:.6rem;display:grid;gap:.45rem;font-siz
 <section id="tools"><div class="w"><h2 data-t="الأدوات|Toolbox"></h2><p class="sub" data-t="النتائج تتحدث لحظيًا مع اختياراتك.|Results update live as you choose."></p>
 <div class="tabs"><button class="tab on" data-p="p1" data-t="🤝 التوافق|🤝 Compatibility"></button><button class="tab" data-p="p2" data-t="📏 حاسبة الحوض|📏 Stocking"></button><button class="tab" data-p="p3" data-t="🩺 الأمراض|🩺 Diseases"></button><button class="tab" data-p="p4" data-t="🧪 دورة النيتروجين|🧪 Nitrogen cycle"></button><button class="tab" data-p="p5" data-t="🔔 قريبًا|🔔 Soon" disabled style="opacity:.45;font-weight:400"></button></div>
 <div class="pn on" id="p1"><div class="fl"><input class="nm" id="cq" data-p="ابحث لإضافة أسماك…|Search to add fish…" style="max-width:280px"></div><div class="chips" id="cc"></div><div class="res" id="cr"></div></div>
-<div class="pn" id="p2"><b data-t="حجم الحوض (لتر)|Tank size (L)"></b>: <b id="lv" style="color:var(--or)">100</b><input type="range" id="lit" min="20" max="2000" step="10" value="100" aria-label="L">
-<div class="bar"><i id="lb"></i></div><b id="lt"></b><div class="res" id="sw"></div><input class="nm" id="sq" data-p="ابحث عن سمكة…|Search a fish…" style="margin-top:.8rem"><div class="gd" id="cg"></div></div>
+<div class="pn" id="p2"><div class="fm"><label><small data-t="طول الحوض (سم)|Tank length (cm)"></small><input class="nm" id="tl" type="number" min="20" max="600" value="80"></label><label><small data-t="العرض (سم)|Width (cm)"></small><input class="nm" id="tw" type="number" min="10" max="300" value="35"></label><label><small data-t="الارتفاع (سم)|Height (cm)"></small><input class="nm" id="tH" type="number" min="10" max="200" value="40"></label></div><b data-t="الحجم الصافي ≈|Net volume ≈"></b> <b id="lv" style="color:var(--or)">0</b> L <small style="color:var(--mu)" data-t="(بعد خصم 10% للرمل والديكور)|(after 10% for substrate and decor)"></small>
+<div class="bar"><i id="lb"></i></div><b id="lt"></b><div class="res" id="sw"></div><details style="margin-top:.8rem;font-size:.85rem"><summary style="cursor:pointer;color:var(--ac);font-weight:700" data-t="كيف تُحسب الأرقام؟|How are the numbers calculated?"></summary><p style="color:var(--mu);margin-top:.4rem" data-t="الحساب من جدولك فقط وعلى الطول الحالي للسمكة: لتر الماء لكل سمكة = معدل النوع (لتر/سم) × طولها بالسم، ثم نجمع كل الأسماك ونقارن بالحجم الصافي للحوض (بعد خصم 10% للرمل والديكور). هو تقدير تقريبي وليس قاعدة علمية.|The calculation uses your table only and each fish’s current length: litres per fish = species rate (L/cm) × length in cm; all fish are added up and compared with the net tank volume (10% deducted for substrate and decor). It is a rough estimate, not a scientific rule."></p></details><input class="nm" id="sq" data-p="ابحث عن سمكة…|Search a fish…" style="margin-top:.8rem"><div class="gd" id="cg"></div></div>
 <div class="pn" id="p3"><div class="chips" id="sc"></div><div class="res" id="dr"></div><p class="sub" style="margin:.8rem 0 0;font-size:.85rem" data-t="⚠️ إرشادات مبدئية وليست تشخيصًا بيطريًا.|⚠️ Preliminary guidance, not a vet diagnosis."></p></div>
 <div class="pn" id="p4"><div class="chips" id="stg"></div><div class="cy3" style="margin-top:.8rem"><div class="cd pc"><div class="ph2"><b id="ta"></b><span class="bd2" id="ba"></span></div><input class="nm" id="fa" type="number" min="0" max="10" step=".05" value="0" aria-label="a"><div id="ia"></div><div id="sa" class="is" style="--k:var(--am)"></div></div><div class="cd pc"><div class="ph2"><b id="tn"></b><span class="bd2" id="bn"></span></div><input class="nm" id="fn" type="number" min="0" max="10" step=".05" value="0" aria-label="n"><div id="in"></div><div id="sn" class="is" style="--k:var(--am)"></div></div><div class="cd pc"><div class="ph2"><b id="tt"></b><span class="bd2" id="bt"></span></div><input class="nm" id="f3" type="number" min="0" max="200" step="1" value="0" aria-label="t"><div id="it"></div><div id="st" class="is" style="--k:var(--am)"></div></div></div><div style="display:flex;gap:.6rem;flex-wrap:wrap;margin:.9rem 0"><button class="btn" id="ad" data-t="+ سجّل القراءة|+ Log reading"></button><button class="ib" id="clr" hidden data-t="مسح السجل|Clear log"></button></div><div class="is" id="cs"></div><div class="is" id="sv" style="margin-top:.5rem"></div><div id="ch"></div><div id="cl"></div></div>
 </div></section>
@@ -108,69 +108,59 @@ ol{padding-inline-start:1.3rem;margin-top:.6rem;display:grid;gap:.45rem;font-siz
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let lang='ar';const T=s=>{const p=s.split('|');return p[lang==='ar'?0:1]||p[0]},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-// sci|ar|en|adultMin|adultMax|t1|t2|ph1|ph2|group|difficulty|temper|flags|minTankL|litresPerExtraFish|minGroup
+// sci|ar|en|adultMin|adultMax|t1|t2|ph1|ph2|group|difficulty|temper|flags|minTank(L,adult)|litresPerExtraFish|minGroup|absoluteMinTank(L)
 // flags: n=fin nipper, l=long fins, p=predator, c=cold water, s=keep ONE only, j=sold small but grows huge, b=needs brackish as adult
-const S=`Paracheirodon innesi|نيون تترا|Neon Tetra|3|4|20|26|5.5|7|tet|1|0||40|5|6
-Paracheirodon axelrodi|كاردينال تترا|Cardinal Tetra|4|5|23|28|4.5|6.5|tet|2|0||60|7|6
-Hemigrammus erythrozonus|جلو لايت تترا|Glowlight Tetra|3.5|4|23|28|5.5|7.5|tet|1|0||40|5|6
-Gymnocorymbus ternetzi|بلاك سكيرت تترا|Black Skirt Tetra|6|7|20|26|6|7.5|tet|1|1|n|100|12|6
-Trigonostigma heteromorpha|راسبورا هارليكين|Harlequin Rasbora|4|5|22|28|6|7.5|tet|1|0||40|5|6
-Poecilia reticulata|جوبي|Guppy|3|6|22|28|6.8|7.8|liv|1|0|l|40|6|3
-Poecilia wingei|إندلر ليف بيرر|Endler's Livebearer|2.5|4|23|28|7|8.5|liv|1|0|l|20|3|3
-Poecilia sphenops|مولي|Molly|8|12|22|28|7.5|8.5|liv|1|0||100|20|3
-Xiphophorus maculatus|بلاتي|Platy|5|7|20|26|7|8.2|liv|1|0||60|10|3
-Xiphophorus hellerii|سوورد تيل (ذيل السيف)|Swordtail|10|14|22|28|7|8.2|liv|1|0||100|20|3
-Betta splendens|سمكة الفايتر (البيتا)|Siamese Fighting Fish (Betta)|6|8|24|28|6|7.5|lab|2|1|ls|20|20|1
-Trichogaster lalius|جورامي قزم|Dwarf Gourami|6|9|22|28|6|7.5|lab|2|1||60|20|1
-Trichopodus trichopterus|جورامي أزرق (ثلاثي البقع)|Three Spot Gourami|12|15|22|28|6|8|lab|2|1||150|40|1
-Macropodus opercularis|سمكة الفردوس|Paradise Fish|8|10|16|26|6|8|lab|2|1||100|30|1
-Helostoma temminkii|جورامي التقبيل|Kissing Gourami|20|30|22|28|6.5|7.5|lab|2|1||300|100|1
-Carassius auratus|سمكة ذهبية فانتيل (مزخرفة)|Fantail (Fancy) Goldfish|15|20|18|24|7|8|cyp|1|0|c|75|40|1
-Carassius auratus|سمكة ذهبية عادية (كوميت)|Common / Comet Goldfish|25|35|10|24|7|8|cyp|1|0|cpj|300|150|1
-Cyprinus rubrofuscus|كوي|Koi|60|90|5|25|7|8.5|cyp|2|0|cj|3800|1000|1
-Danio rerio|دانيو مخطط (زيبرا)|Zebra Danio|4|5|18|25|6.5|7.5|dan|1|0|n|40|4|6
-Danio margaritatus|دانيو اللؤلؤ السماوي (جالاكسي)|Celestial Pearl Danio|2|2.5|20|26|6.5|7.5|dan|2|0||40|3|6
-Tanichthys albonubes|سحابة الجبل البيضاء (وايت كلاود)|White Cloud Mountain Minnow|3.5|4|16|24|6|8|dan|1|0||40|4|6
-Puntigrus tetrazona|بارب النمر (تايجر بارب)|Tiger Barb|5|7|22|26|6|7.5|bar|1|1|n|100|10|6
-Pethia conchonius|بارب وردي (روزي بارب)|Rosy Barb|8|10|18|25|6.5|7.5|bar|1|0||150|15|6
-Epalzeorhynchos bicolor|قرش ذيل أحمر (ريد تيل شارك)|Red Tail Shark|12|15|22|26|6.5|7.5|bar|2|2|s|190|190|1
-Epalzeorhynchos frenatum|قرش قوس قزح (رينبو شارك)|Rainbow Shark|12|15|24|27|6.5|7.5|bar|2|2|s|190|190|1
-Chromobotia macracanthus|لوتش المهرج (كلاون لوتش)|Clown Loach|25|30|24|30|6|7.5|loa|2|0|j|570|100|5
-Pangio kuhlii|لوتش كوهلي (الثعباني)|Kuhli Loach|8|10|24|28|6|7|loa|2|0||60|8|5
-Gyrinocheilus aymonieri|آكل الطحالب الصيني|Chinese Algae Eater|20|28|22|26|6.5|7.5|loa|2|2||200|80|1
-Corydoras aeneus|كوريدوراس برونزي|Bronze Corydoras|6|7.5|22|26|6|7.8|cor|1|0||80|8|4
-Ancistrus cirrhosus|بليكو أنسيستروس (بريستل نوز)|Bristlenose Pleco|10|15|22|26|6.5|7.5|cat|1|0||100|80|1
-Hypostomus plecostomus|بليكو عملاق (عادي)|Common Pleco|40|60|22|28|6.5|7.5|cat|2|0|j|1000|500|1
-Pterophyllum scalare|إنجل (سمكة الملاك)|Angelfish|15|20|24|28|6|7.5|cic|2|1|lp|200|60|1
-Symphysodon aequifasciatus|ديسكس|Discus|15|20|28|31|5.5|7|cic|3|0|l|400|80|5
-Astronotus ocellatus|أوسكار|Oscar|30|35|22|28|6|7.5|cic|3|2|pj|300|150|1
-Mikrogeophagus ramirezi|رام سيكلد (الفراشة الزرقاء)|Ram Cichlid|5|7|26|30|5|7|cic|3|0||60|15|1
-Amatitlania nigrofasciata|سيكلد كونفكت|Convict Cichlid|10|15|22|28|7|8.2|cic|1|2|p|150|60|1
-Maylandia estherae|سيكلد ملاوي (مبونا)|Malawi Mbuna|10|15|24|28|7.5|8.5|cic|2|2||200|20|1
-Heros severus|سيفيروم|Severum|20|25|23|28|6|7.5|cic|2|1|p|300|100|1
-Hemichromis bimaculatus|سيكلد الجوهرة|Jewel Cichlid|10|15|22|28|6.5|7.5|cic|2|2|p|200|80|1
-Apistogramma cacatuoides|أبيستوجراما (سيكلد قزم)|Cockatoo Dwarf Cichlid|5|9|23|28|5.5|7|cic|2|1||60|20|1
-Aulonocara stuartgranti|سيكلد الطاووس|Peacock Cichlid|13|18|24|28|7.5|8.5|cic|2|1||300|40|1
-Melanotaenia boesemani|قوس قزح بوسماني|Boeseman's Rainbowfish|10|12|24|28|7|8|oth|1|0||200|20|6
-Scatophagus argus|سكات مبقع|Spotted Scat|15|25|22|28|7|8|oth|2|1|b|300|80|1
-Scleropages formosus|أروانا آسيوية|Asian Arowana|60|90|24|30|6|7.5|oth|3|2|ps|1100|800|1
-Amphiprion ocellaris|سمكة المهرج (كلاون فيش)|Ocellaris Clownfish|8|11|24|27|8.1|8.4|mar|2|1||75|40|1
-Paracanthurus hepatus|تانج أزرق (دوري)|Blue Tang|30|38|24|27|8.1|8.4|mar|3|0||1000|400|1
-Zebrasoma flavescens|تانج أصفر|Yellow Tang|18|20|24|27|8.1|8.4|mar|2|1||570|200|1
-Chrysiptera cyanea|ديمزل أزرق|Blue Damselfish|6|8|24|27|8.1|8.4|mar|2|2||100|40|1
-Synchiropus splendidus|سمكة الماندرين|Mandarin Dragonet|6|8|24|27|8.1|8.4|mar|3|0||285|150|1
-Gramma loreto|جراما ملكي|Royal Gramma|7|8|24|27|8.1|8.4|mar|2|0||150|60|1
-Pomacanthus imperator|إنجل إمبراطور|Emperor Angelfish|35|40|24|27|8.1|8.4|mar|3|1||1000|600|1
-Pterois volitans|سمكة الأسد (ليون فيش)|Red Lionfish|30|38|23|27|8.1|8.4|mar|3|1|p|570|300|1
-Balistoides conspicillum|تريجر المهرج|Clown Triggerfish|40|50|24|27|8.1|8.4|mar|3|2|p|1000|600|1
-Hippocampus kuda|حصان البحر الأصفر|Yellow Seahorse|15|20|22|26|8.1|8.4|mar|3|0||150|75|1`.split('\n').map(r=>{const f=r.split('|'),a=+f[3],b=+f[4];return{sci:f[0],ar:f[1],en:f[2],a,b,av:(a+b)/2,t1:+f[5],t2:+f[6],p1:+f[7],p2:+f[8],g:f[9],df:+f[10],tm:+f[11],f:f[12],mn:+f[13],lf:+f[14],sc:+f[15],pr:f[12].includes('p')||(+f[11]>=1&&(a+b)/2>=12)}});
+const S=`Paracheirodon innesi|نيون تترا|Neon Tetra|3|4|20|26|5.5|7|tet|1|0||40|4|6|38
+Paracheirodon axelrodi|كاردينال تترا|Cardinal Tetra|4|5|23|28|4.5|6.5|tet|2|0||60|6|6|57
+Hemigrammus erythrozonus|جلو لايت تترا|Glowlight Tetra|3.5|4|23|28|5.5|7.5|tet|1|0||40|5|6|38
+Gymnocorymbus ternetzi|بلاك سكيرت تترا|Black Skirt Tetra|6|7|20|26|6|7.5|tet|1|1|n|110|12|6|76
+Trigonostigma heteromorpha|راسبورا هارليكين|Harlequin Rasbora|4|5|22|28|6|7.5|tet|1|0||40|5|6|38
+Poecilia reticulata|جوبي|Guppy|3|6|22|28|6.8|7.8|liv|1|0|l|20|6|3|19
+Poecilia wingei|إندلر ليف بيرر|Endler's Livebearer|2.5|4|23|28|7|8.5|liv|1|0|l|20|3|3|19
+Poecilia sphenops|مولي|Molly|8|12|22|28|7.5|8.5|liv|1|0||76|20|3|57
+Xiphophorus maculatus|بلاتي|Platy|5|7|20|26|7|8.2|liv|1|0||40|10|3|38
+Xiphophorus hellerii|سوورد تيل (ذيل السيف)|Swordtail|10|14|22|28|7|8.2|liv|1|0||76|20|3|57
+Betta splendens|سمكة الفايتر (البيتا)|Siamese Fighting Fish (Betta)|6|8|24|28|6|7.5|lab|2|1|ls|20|20|1|19
+Trichogaster lalius|جورامي قزم|Dwarf Gourami|6|9|22|28|6|7.5|lab|2|1||40|15|1|38
+Trichopodus trichopterus|جورامي أزرق (ثلاثي البقع)|Three Spot Gourami|12|15|22|28|6|8|lab|2|1||114|40|1|40
+Macropodus opercularis|سمكة البردايس|Paradise Fish|8|10|16|26|6|8|lab|2|1||76|30|1|57
+Helostoma temminkii|سمكة كيسينج جرامي|Kissing Gourami|20|30|22|28|6.5|7.5|lab|2|1||208|80|1|40
+Carassius auratus|سمكة ذهبية فانتيل (مزخرفة)|Fantail (Fancy) Goldfish|15|20|18|24|7|8|cyp|1|0|c|75|38|1|38
+Carassius auratus|سمكة ذهبية عادية (كوميت)|Common / Comet Goldfish|25|35|10|24|7|8|cyp|1|0|cpj|285|190|1|38
+Cyprinus rubrofuscus|كوي|Koi|60|90|5|25|7|8.5|cyp|2|0|cj|950|950|1|40
+Danio rerio|دانيو مخطط (زيبرا)|Zebra Danio|4|5|18|25|6.5|7.5|dan|1|0|n|40|4|6|38
+Danio margaritatus|دانيو اللؤلؤ السماوي (جالاكسي)|Celestial Pearl Danio|2|2.5|20|26|6.5|7.5|dan|2|0||40|3|6|38
+Tanichthys albonubes|وايت كلاود|White Cloud Mountain Minnow|3.5|4|16|24|6|8|dan|1|0||40|4|6|38
+Puntigrus tetrazona|تايجر بارب|Tiger Barb|5|7|22|26|6|7.5|bar|1|1|n|110|10|6|76
+Pethia conchonius|روزي بارب|Rosy Barb|8|10|18|25|6.5|7.5|bar|1|0||114|15|6|76
+Epalzeorhynchos bicolor|ريد تيل شارك|Red Tail Shark|12|15|22|26|6.5|7.5|bar|2|2|s|208|208|1|40
+Epalzeorhynchos frenatum|رينبو شارك|Rainbow Shark|12|15|24|27|6.5|7.5|bar|2|2|s|208|208|1|40
+Chromobotia macracanthus|كلاون لوتش|Clown Loach|25|30|24|30|6|7.5|loa|2|0|j|570|100|5|76
+Pangio kuhlii|سنيك لوتش|Kuhli Loach|8|10|24|28|6|7|loa|2|0||76|8|5|57
+Gyrinocheilus aymonieri|ألجي إيتر|Chinese Algae Eater|20|28|22|26|6.5|7.5|loa|2|2||150|60|1|40
+Corydoras aeneus|كوريدوراس برونزي|Bronze Corydoras|6|7.5|22|26|6|7.8|cor|1|0||76|8|4|57
+Ancistrus cirrhosus|بريستل نوز|Bristlenose Pleco|10|15|22|26|6.5|7.5|cat|1|0||95|40|1|40
+Hypostomus plecostomus|بليكو عملاق (عادي)|Common Pleco|40|60|22|28|6.5|7.5|cat|2|0|j|285|190|1|40
+Pterophyllum scalare|إنجل|Angelfish|15|20|24|28|6|7.5|cic|2|1|lp|113|40|1|40
+Symphysodon aequifasciatus|ديسكس|Discus|15|20|28|31|5.5|7|cic|3|0|l|208|40|5|76
+Astronotus ocellatus|أوسكار|Oscar|30|35|22|28|6|7.5|cic|3|2|pj|285|150|1|40
+Mikrogeophagus ramirezi|رام سيكلد|Ram Cichlid|5|7|26|30|5|7|cic|3|0||76|20|1|57
+Amatitlania nigrofasciata|سيكلد كونفكت|Convict Cichlid|10|15|22|28|7|8.2|cic|1|2|p|150|60|1|40
+Maylandia estherae|سيكلد ملاوي (مبونا)|Malawi Mbuna|10|15|24|28|7.5|8.5|cic|2|2||208|20|1|60
+Heros severus|سيفيروم|Severum|20|25|23|28|6|7.5|cic|2|1|p|208|75|1|40
+Hemichromis bimaculatus|سيكلد الجوهرة|Jewel Cichlid|10|15|22|28|6.5|7.5|cic|2|2|p|150|40|1|40
+Apistogramma cacatuoides|أبيستوجراما (سيكلد قزم)|Cockatoo Dwarf Cichlid|5|9|23|28|5.5|7|cic|2|1||76|15|1|57
+Aulonocara stuartgranti|سيكلد الطاووس|Peacock Cichlid|13|18|24|28|7.5|8.5|cic|2|1||208|30|1|60
+Melanotaenia boesemani|قوس قزح بوسماني|Boeseman's Rainbowfish|10|12|24|28|7|8|oth|1|0||208|20|6|114
+Scatophagus argus|سكات مبقع|Spotted Scat|15|25|22|28|7|8|oth|2|1|b|285|75|1|40
+Scleropages formosus|أروانا آسيوية|Asian Arowana|60|90|24|30|6|7.5|oth|3|2|ps|950|700|1|40`.split('\n').map(r=>{const f=r.split('|'),a=+f[3],b=+f[4];return{sci:f[0],ar:f[1],en:f[2],a,b,av:(a+b)/2,t1:+f[5],t2:+f[6],p1:+f[7],p2:+f[8],g:f[9],df:+f[10],tm:+f[11],f:f[12],mn:+f[13],ad:+f[14],sc:+f[15],ab:+f[16],pr:f[12].includes('p')||(+f[11]>=1&&(a+b)/2>=12)}});
 const nm=s=>lang==='ar'?s.ar:s.en,hit=(s,q)=>!q||(s.ar+s.en+s.sci).toLowerCase().includes(q),sz=s=>s.a===s.b?s.a:s.a+'–'+s.b,DF=['','سهل|Easy','متوسط|Medium','صعب|Hard'],TM=['مسالم|Peaceful','شبه عدواني|Semi-aggressive','عدواني|Aggressive'];
 const fish=`<svg viewBox="0 0 120 60" width="55%" style="opacity:.5"><path d="M22 30L2 10Q10 30 2 50Z" fill="#0891b2"/><path d="M20 30Q55-4 100 28Q104 30 100 32Q55 64 20 30Z" fill="#0891b2"/><circle cx="88" cy="26" r="4" fill="#fff"/></svg>`;
 const IMG={};try{Object.assign(IMG,JSON.parse(localStorage.getItem('jfimg3')||'{}'))}catch(e){}
 const imgTag=(u,alt)=>`<img src="${u}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
 const ph=(s,c='')=>{const i=S.indexOf(s);return`<span class="ph ${c}" data-s="${i}">${fish}${IMG[i]?imgTag(IMG[i],s.sci):''}</span>`}
 // ---- photos: ONE batched MediaWiki request (not 50 separate ones) + iNaturalist fallback
-const net={err:''},clean=t=>t.replace(/\s*\(.*\)/,''),EX={};
+const net={err:''},clean=t=>t.replace(/\s*\(.*\)/,'');
 function paint(root){(root||document).querySelectorAll('.ph[data-s]').forEach(el=>{const u=IMG[el.dataset.s];if(u&&!el.querySelector('img'))el.insertAdjacentHTML('beforeend',imgTag(u,S[+el.dataset.s].sci))});
  const n=Object.keys(IMG).length;const e=$('#ps');if(e)e.textContent=`📷 ${T('الصور|Photos')}: ${n}/${S.length}`}
 const watch=r=>paint(r);
@@ -192,15 +182,54 @@ async function loadImages(){
  for(const i of miss().slice(0,25)){await inat(i);paint();await new Promise(r=>setTimeout(r,700))}
  try{localStorage.setItem('jfimg3',JSON.stringify(IMG))}catch(e){}
  paint();if(Object.keys(IMG).length<5)$('#nb').hidden=false,$('#nbe').textContent=net.err?` [${net.err}]`:''}
-async function summary(s,lg){const key=s.sci+lg;if(EX[key])return EX[key];
- for(const L of lg==='ar'?['ar','en']:['en'])for(const t of L==='ar'?[s.sci,clean(s.ar),clean(s.en)]:[s.sci,clean(s.en)]){
-  try{const j=await wapi(L+'.wikipedia.org',{prop:'extracts',exintro:'1',explaintext:'1',exsentences:'3',titles:t});const p=Object.values((j.query||{}).pages||{})[0];
-   if(p&&p.extract&&!('missing'in p))return EX[key]={ex:p.extract,fb:L!==lg}}catch(e){}}
- return{ex:'',fb:false}}
+const DESC={};`Neon Tetra=>سمكة صغيرة هادئة تعيش في مجموعات، وتتميز بخط أزرق لامع على جانبها وبطن أحمر. تحتاج مجموعة من 6 أسماك على الأقل في حوض هادئ ومستقر، ولا تناسب الأحواض الجديدة التي لم تكتمل فيها دورة النيتروجين.=>A small, peaceful shoaling fish with a bright blue stripe and a red belly. Keep at least 6 in a calm, stable tank; it is not suited to new tanks that have not finished cycling.
+Cardinal Tetra=>تشبه النيون لكن الخط الأحمر يمتد على طول جسمها كله. تفضّل الماء الدافئ قليل الحموضة، وتعيش في مجموعة من 6 أسماك على الأقل وتناسب الأحواض الهادئة المزروعة.=>Looks like the neon, but its red stripe runs the full length of the body. Prefers warm, slightly acidic water and a group of at least 6 in a calm planted tank.
+Glowlight Tetra=>سمكة صغيرة مسالمة عليها خط برتقالي لامع على الجانب، وهي سهلة العناية نسبيًا. تعيش في مجموعة من 6 أسماك على الأقل وتناسب الأحواض الهادئة.=>A small, peaceful fish with a glowing orange stripe, fairly easy to keep. Needs a group of at least 6 in a calm tank.
+Black Skirt Tetra=>سمكة فضية بزعانف سوداء واسعة تشبه التنورة، نشيطة وتعيش في مجموعات. قد تنهش زعانف الأسماك طويلة الزعانف مثل البيتا والجوبي، فتجنّب وضعها معها.=>A silvery, active shoaling fish with wide black fins. It may nip the long fins of bettas and guppies, so do not keep them together.
+Harlequin Rasbora=>سمكة مسالمة تعيش في مجموعات، لونها برتقالي وردي وعليها بقعة سوداء مثلثة. سهلة العناية وتناسب المبتدئين في الأحواض المزروعة.=>A peaceful shoaling fish, pinkish-orange with a black triangular patch. Easy to keep and good for beginners in planted tanks.
+Guppy=>من أشهر أسماك الزينة وأسهلها؛ الذكور ملونة بذيول جميلة والإناث أكبر وألوانها أهدأ. تلد صغارًا حية وتتكاثر بسرعة، والأفضل أن يكون عدد الإناث أكبر من عدد الذكور.=>One of the most popular and easiest fish; males are colourful with fancy tails, females are larger and plainer. It gives birth to live young and breeds fast; keep more females than males.
+Endler's Livebearer=>قريب من الجوبي لكنه أصغر وألوانه أشد لمعانًا. يلد صغارًا حية ويتكاثر بسرعة، ويناسب الأحواض الصغيرة. إن لم ترد تكاثره فاشترِ الذكور فقط.=>Close to the guppy but smaller and shinier. It bears live young and breeds quickly, and suits small tanks. Buy only males if you do not want babies.
+Molly=>سمكة نشيطة تلد صغارًا حية، وتفضّل الماء العسر (الغني بالمعادن) والقلوي قليلًا. بعض أنواعها تتحمل قليلًا من الملح. تعيش في مجموعات وتحتاج حوضًا متوسطًا.=>An active livebearer that prefers hard (mineral-rich), slightly alkaline water; some types tolerate a little salt. Keep in groups in a medium tank.
+Platy=>سمكة مسالمة وملوّنة وصلبة، من أنسب الأسماك للمبتدئين. تلد صغارًا حية وتعيش في مجموعات، وتناسب الأحواض المجتمعية.=>A peaceful, colourful, hardy fish and one of the best for beginners. It bears live young, lives in groups and fits community tanks.
+Swordtail=>سمكة نشيطة يتميز ذكرها بامتداد طويل أسفل الذيل يشبه السيف. تلد صغارًا حية وتحتاج حوضًا طويلًا لتسبح براحتها، وقد يتشاجر الذكور فيما بينهم.=>An active fish whose male has a long sword-like extension on the tail. It bears live young, needs a long tank, and males may fight each other.
+Siamese Fighting Fish (Betta)=>سمكة بزعانف طويلة جميلة. الذكور عدوانية مع بعضها وقد تتقاتل حتى الموت، لذلك يُربّى ذكر واحد فقط في الحوض. تحتاج ماءً دافئًا ومخابئ ونباتات، وتتنفس من هواء السطح أيضًا فلا تغلق الحوض بإحكام.=>A fish with beautiful long fins. Males fight each other, sometimes to the death, so keep only one male per tank. Needs warm water, hiding spots and plants, and it also breathes surface air, so leave an air gap under the lid.
+Dwarf Gourami=>سمكة ملونة هادئة نسبيًا من عائلة الجورامي، لكنها حساسة لجودة الماء وقد تصاب بأمراض معينة. يُفضّل ذكر واحد في الأحواض الصغيرة لتجنّب الشجار.=>A colourful, fairly calm gourami that is sensitive to water quality and prone to certain diseases. Keep one male in small tanks to avoid fights.
+Three Spot Gourami=>جورامي كبير وصلب، له بقعة داكنة على الجسم وأخرى عند الذيل (والعين تُحسب البقعة الثالثة). مناسب للمبتدئين لكنه قد يضايق الأسماك الصغيرة، ويحتاج حوضًا متوسطًا إلى كبير.=>A large, hardy gourami with a dark spot on the body and another near the tail (the eye counts as the third). Good for beginners but may bother small fish; needs a medium to large tank.
+Paradise Fish=>من أقدم أسماك الزينة المعروفة، جسمها مخطط بالأحمر والأزرق وزعانفها طويلة. تتحمل الماء الأبرد من أغلب الأسماك الاستوائية، لكن الذكور عدوانية مع بعضها ومع الأسماك الصغيرة.=>One of the oldest known aquarium fish, striped red and blue with long fins. Tolerates cooler water than most tropical fish, but males are aggressive to each other and to small fish.
+Kissing Gourami=>سمكة كبيرة معروفة بحركة «التقبيل» بفمها عند الشجار مع غيرها أو عند أكل الطحالب. تحتاج حوضًا واسعًا، ولا يُفضّل وضعها مع أسماك صغيرة أو هادئة جدًا.=>A large fish known for "kissing" with its lips when sparring or grazing algae. Needs a spacious tank and is not ideal with small or very timid fish.
+Fantail (Fancy) Goldfish=>ذهبية بذيل مزدوج وجسم مستدير، هادئة وبطيئة السباحة. تُنتج فضلات كثيرة فتحتاج فلترًا قويًا وتغيير ماء منتظمًا، وتفضّل الماء المعتدل أو البارد (18 إلى 24 درجة).=>A double-tailed, round-bodied goldfish that is calm and slow. It produces a lot of waste, so it needs strong filtration and regular water changes, and prefers cool to moderate water (18–24 °C).
+Common / Comet Goldfish=>ذهبية بذيل واحد وجسم أطول وأسرع، تحتاج مساحة سباحة كبيرة جدًا، والأفضل أن تُربّى في أحواض كبيرة أو برك خارجية. تتحمل البرودة لكنها تُنتج فضلات كثيرة.=>A single-tailed goldfish with a longer, faster body that needs a lot of swimming space; best kept in big tanks or outdoor ponds. Tolerates cold but produces a lot of waste.
+Koi=>نوع من الكارب المزيّن بألوان جميلة، يعيش عادةً في أحواض خارجية كبيرة وعميقة (90 سم عمقًا على الأقل). تُباع صغيرة وتنمو بسرعة، وتحتاج فلترة قوية وتهوية جيدة.=>A colourful ornamental carp usually kept in large, deep outdoor ponds (at least 90 cm deep). Sold small, it grows fast and needs strong filtration and good aeration.
+Zebra Danio=>سمكة صغيرة نشيطة وصلبة بخطوط زرقاء وفضية، من أسهل الأسماك للمبتدئين. تعيش في مجموعة من 6 أسماك على الأقل وتسبح بسرعة قرب السطح، وقد تنهش الزعانف الطويلة.=>A small, active, hardy fish with blue and silver stripes, among the easiest for beginners. Keep at least 6; it swims fast near the surface and may nip long fins.
+Celestial Pearl Danio=>سمكة صغيرة جدًا بنقاط بيضاء تشبه النجوم على جسم أزرق داكن. خجولة وهادئة، وتحتاج حوضًا مزروعًا ومجموعة من 6 أسماك على الأقل، ولا تناسب الأسماك الكبيرة النشيطة.=>A tiny fish with star-like white dots on a dark blue body. Shy and calm; needs a planted tank and at least 6 together, and does not suit large, active tank mates.
+White Cloud Mountain Minnow=>سمكة صغيرة صلبة جدًا تتحمل الماء الأبرد من أغلب الأسماك الاستوائية، لونها فضي وعليها خط جانبي لامع. تعيش في مجموعات وتناسب المبتدئين.=>A very hardy small fish that tolerates cooler water than most tropical fish, silvery with a shiny side stripe. Keeps in groups and suits beginners.
+Tiger Barb=>سمكة نشيطة بخطوط سوداء على جسم ذهبي. يجب أن تعيش في مجموعة من 6 أسماك أو أكثر وإلا ستنهش زعانف غيرها، ولا تناسب الأسماك البطيئة أو طويلة الزعانف.=>An active fish with black stripes on a golden body. Keep 6 or more together or it will nip other fish's fins; not suitable with slow or long-finned fish.
+Rosy Barb=>سمكة نشيطة صلبة، يكتسب الذكر لونًا ورديًا عند البلوغ. تعيش في مجموعات وتحتاج حوضًا طويلًا لأنها كثيرة الحركة، وتتحمل الماء الأبرد من أغلب الأسماك الاستوائية.=>An active, hardy fish; males turn rosy when mature. Keep in groups in a long tank, as it moves a lot, and it tolerates cooler water than most tropical fish.
+Red Tail Shark=>ليست قرشًا حقيقيًا بل سمكة من عائلة الكارب جسمها أسود وذيلها أحمر. تدافع عن منطقتها بشدة، لذلك يُربّى منها فرد واحد فقط في الحوض.=>Not a real shark but a carp-family fish with a black body and a red tail. It defends its territory fiercely, so keep only one per tank.
+Rainbow Shark=>ليست قرشًا حقيقيًا بل سمكة من عائلة الكارب جسمها داكن وزعانفها حمراء أو برتقالية. تدافع عن منطقتها بشدة، لذلك يُربّى منها فرد واحد فقط في الحوض.=>Not a real shark but a carp-family fish with a dark body and red or orange fins. It defends its territory fiercely, so keep only one per tank.
+Clown Loach=>سمكة قاعية بخطوط برتقالية وسوداء، اجتماعية جدًا وتحتاج مجموعة من 5 أسماك على الأقل. تعيش طويلًا وتنمو كبيرة، وتحب الاختباء فوفّر لها كهوفًا، وهي حساسة لبعض الأدوية.=>A bottom-dwelling fish with orange and black stripes, very social, needing a group of at least 5. Long-lived and grows large; give it caves to hide in. It is sensitive to some medications.
+Kuhli Loach=>سمكة قاعية رفيعة تشبه الثعبان، هادئة وتنشط في الليل وتختبئ بين النباتات. تحتاج قاعًا ناعمًا كالرمل ومجموعة من 5 أسماك على الأقل، وغطاءً محكمًا للحوض لأنها تهرب من أي فتحة.=>A slim, snake-like bottom fish, calm, active at night and hiding among plants. Needs a soft sandy bottom, at least 5 together, and a tight lid because it escapes through any gap.
+Chinese Algae Eater=>تُباع لأكل الطحالب لكنها تصبح عدوانية مع نموها وقد تلتصق بجلد أسماك أخرى وتؤذيها. ليست خيارًا جيدًا للأحواض المجتمعية، ولا تعتمد عليها وحدها لتنظيف الحوض.=>Sold to eat algae, but it becomes aggressive as it grows and may latch onto other fish and hurt them. Not a good community fish, and not reliable as your only algae cleaner.
+Bronze Corydoras=>سمكة قاعية مسالمة تنظّف القاع من بقايا الطعام. تعيش في مجموعة من 4 أسماك على الأقل وتفضّل القاع الناعم كالرمل لأن الحصى الخشن يؤذي شواربها.=>A peaceful bottom fish that cleans up leftover food. Keep at least 4 together on soft sand, as rough gravel damages its barbels.
+Bristlenose Pleco=>بليكو صغير نسبيًا يأكل الطحالب، وللذكر زوائد تشبه الشعر على الرأس. هادئ ويحتاج قطعة خشب طبيعي ليقضمها وكهوفًا للاختباء.=>A relatively small algae-eating pleco; males grow hair-like bristles on the head. Calm, and needs driftwood to chew and caves to hide in.
+Common Pleco=>بليكو يُباع صغيرًا لكنه ينمو كبيرًا جدًا وينتج فضلات كثيرة. يحتاج حوضًا كبيرًا وفلترة قوية، ولا يناسب الأحواض الصغيرة.=>A pleco sold small but growing very large and producing lots of waste. Needs a large tank and strong filtration; not for small tanks.
+Angelfish=>سمكة أنيقة بجسم مسطح عمودي وزعانف طويلة، من أشهر أسماك السيكلد. هادئة نسبيًا لكنها تأكل الأسماك الصغيرة مثل النيون، وتحتاج حوضًا عاليًا بسبب ارتفاع جسمها.=>An elegant fish with a tall, flat body and long fins, one of the most popular cichlids. Fairly calm but eats small fish like neons, and needs a tall tank.
+Discus=>تُسمى «ملك الأحواض» بجسمها الدائري المسطح وألوانها الرائعة. حساسة وتحتاج ماءً دافئًا ونظيفًا جدًا (28 إلى 31 درجة) ومجموعة من 5 أسماك، وليست مناسبة للمبتدئين.=>Called the "king of the aquarium" for its round, flat body and stunning colours. Sensitive; needs warm, very clean water (28–31 °C) and a group of 5; not for beginners.
+Oscar=>سيكلد كبير ذكي يتعرّف على صاحبه، لكنه يأكل الأسماك الأصغر منه ويُنتج فضلات كثيرة. يحتاج حوضًا واسعًا وفلترة قوية وتغيير ماء منتظمًا.=>A large, intelligent cichlid that recognises its owner, but it eats smaller fish and produces a lot of waste. Needs a spacious tank, strong filtration and regular water changes.
+Ram Cichlid=>سيكلد قزم ملوّن جدًا لكنه حساس، يحتاج ماءً دافئًا (26 إلى 30 درجة) ونظيفًا ومستقرًا. يناسب المربّين أصحاب الخبرة أكثر من المبتدئين.=>A very colourful dwarf cichlid that is sensitive, needing warm (26–30 °C), clean, stable water. Better for experienced keepers than beginners.
+Convict Cichlid=>سيكلد صلب بخطوط سوداء وبيضاء، يتكاثر بسهولة لكنه عدواني ويحرس منطقته بشراسة. يحتاج حوضًا واسعًا ولا يناسب الأسماك الصغيرة أو الهادئة.=>A hardy cichlid with black and white stripes. Breeds easily but is aggressive and guards its territory fiercely. Needs a spacious tank and is not for small or timid fish.
+Malawi Mbuna=>سيكلد ملوّن من بحيرة ملاوي في أفريقيا، نشيط وعدواني ويحب الماء القلوي العسر. يحتاج حوضًا كبيرًا مليئًا بالصخور، وتُربّى عدة أسماك معًا لتوزيع العدوان بينها.=>A colourful cichlid from Lake Malawi in Africa, active and aggressive, liking hard, alkaline water. Needs a large rocky tank and is kept in groups to spread out aggression.
+Severum=>سيكلد كبير الحجم هادئ نسبيًا من أمريكا الجنوبية، يحتاج حوضًا واسعًا. قد يأكل الأسماك الصغيرة جدًا ويُنتج فضلات كثيرة، فيحتاج تغيير ماء منتظمًا.=>A large, fairly calm cichlid from South America that needs a spacious tank. It may eat very small fish and produces lots of waste, so it needs regular water changes.
+Jewel Cichlid=>سيكلد أفريقي أحمر اللون لامع، لكنه عدواني ويدافع عن منطقته خصوصًا وقت التكاثر. يحتاج حوضًا واسعًا، ويُفضّل تربية زوج أو سمكة وحيدة.=>A glittering red African cichlid, but aggressive and territorial, especially when breeding. Needs a spacious tank; keep a pair or a single fish.
+Cockatoo Dwarf Cichlid=>سيكلد قزم جميل، الذكر أكبر وأكثر لونًا ويعيش مع عدة إناث. يحتاج نباتات وكهوفًا للاختباء وماءً نظيفًا.=>A beautiful dwarf cichlid; the male is larger and more colourful and lives with several females. Needs plants, caves and clean water.
+Peacock Cichlid=>سيكلد ملاوي بألوان لامعة تشبه الطاووس، وهو أهدأ من أغلب سيكلد ملاوي. يحتاج حوضًا واسعًا وماءً قلويًا، والأفضل تربية إناث أكثر من الذكور.=>A Malawi cichlid with bright peacock-like colours, calmer than most Malawi cichlids. Needs a spacious tank and alkaline water; keep more females than males.
+Boeseman's Rainbowfish=>سمكة نشيطة جميلة، نصف جسمها الأمامي أزرق والخلفي برتقالي. تعيش في مجموعات وتحتاج حوضًا طويلًا لأنها سريعة، وتتعايش مع الأسماك المسالمة النشيطة.=>A beautiful active fish, blue in the front half and orange in the back. Keep in groups in a long tank, as it is fast; gets along with peaceful, active fish.
+Spotted Scat=>سمكة قرصية الشكل ببقع داكنة، تعيش وهي صغيرة في الماء العذب ثم تحتاج مع نموها إلى ماء قليل الملوحة. تأكل كل شيء تقريبًا وتحتاج حوضًا كبيرًا.=>A disc-shaped fish with dark spots; it lives in freshwater when young but needs slightly salty (brackish) water as it grows. Eats almost anything and needs a large tank.
+Asian Arowana=>سمكة نادرة وفاخرة وكبيرة جدًا، تقفز بسهولة فيجب إغلاق الحوض تمامًا. مفترسة تأكل الأسماك الصغيرة، وتحتاج حوضًا ضخمًا وفلترة قوية، وفي بعض الدول يلزم ترخيص لاقتنائها.=>A rare, prized and very large fish that jumps easily, so the tank must be fully covered. A predator that eats small fish; needs a huge tank and strong filtration, and some countries require a permit.`.split('\n').forEach(r=>{const f=r.split('=>');DESC[f[0]]=f[1]+'|'+f[2]});
+
 // ---- compatibility
 const sel=new Set();
 function pair(a,b,la,lb){let sc=100,is=[];const add=(l,m,d)=>{sc-=d;is.push([l,m])};
- if((a.g==='mar')!==(b.g==='mar'))add('r','ماء مالح مع عذب — لا يمكن الجمع بينهما|Saltwater and freshwater cannot be combined',100);
  const to=Math.min(a.t2,b.t2)-Math.max(a.t1,b.t1);
  if(to<0)add('r',`نطاق الحرارة مختلف (${a.t1}-${a.t2}° مقابل ${b.t1}-${b.t2}°)|Temperature ranges differ (${a.t1}-${a.t2}° vs ${b.t1}-${b.t2}°)`,60);else if(to<2)add('a','نطاق حرارة مشترك ضيّق|Narrow shared temperature range',15);
  [[a,b],[b,a]].forEach(([x,y])=>{if(x.f.includes('c')&&y.t1>=23)add('a',`${nm(x)} تفضّل الماء البارد ولا تناسب الأسماك الاستوائية|${nm(x)} prefers cool water and suits poorly with tropical fish`,25)});
@@ -223,31 +252,34 @@ function rCompat(){const c=[...sel].map(i=>S[i]),o=$('#cr');
  o.innerHTML=`<div class="vd ${k[0]}"><div class="ring" style="--p:${w}"><i>${w}%</i></div><div><b style="font-size:1.25rem">${T(k[1])}</b><div style="color:var(--mu)">${T('احسب حجم الحوض من تبويب حاسبة الحوض|Use the Stocking tab for tank size')}</div></div></div>`+h}
 function bCompat(){const q=$('#cq').value.toLowerCase().trim();$('#cc').innerHTML=S.map((s,i)=>({s,i})).filter(x=>sel.has(x.i)||hit(x.s,q)).slice(0,60).map(x=>`<button class="chip${sel.has(x.i)?' on':''}" data-i="${x.i}">${ph(x.s)}${nm(x.s)}</button>`).join('');watch($('#cc'))}
 $('#cc').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);bCompat();rCompat()};$('#cq').oninput=bCompat;
-// ---- stocking: based on the CURRENT length (cm) chosen for each species (future growth ignored)
+// ---- stocking: the user's table only (litres = rate x current length)
 const cnt={},len={};
-const cOf=s=>s.g==='mar'?3:(s.g==='cic'&&s.f.includes('p'))?2.5:({tet:1.5,dan:1.5,liv:1.6,bar:1.8,lab:1.8,cor:1.6,loa:1.8,cat:2.5,cyp:2,cic:2,oth:s.pr?3:2})[s.g]||2; // litres of water per cm of fish
-const lenOf=i=>len[i]||(S[i].a>=15?10:S[i].a),clOf=i=>cOf(S[i])*lenOf(i);
-const flOf=i=>Math.max(8,Math.round(S[i].mn*Math.pow(Math.min(1,lenOf(i)/S[i].av),1.5))); // minimum tank at this size
-const maxOf=(i,L)=>L<flOf(i)?0:Math.floor(L/clOf(i));
-const mxTxt=(i,L)=>`${T('حتى|up to')} <b>${maxOf(i,L)}</b> ${T('سمكة بهذا الطول|fish at this length')}`;
-function rSum(){const L=+$('#lit').value;$('#lv').textContent=L;
+const cOf=s=>(s.g==='cic'&&s.f.includes('p'))?2.5:({tet:1.5,dan:1.5,liv:1.6,bar:1.8,lab:1.8,cor:1.6,loa:1.8,cat:2.5,cyp:2,cic:2,oth:s.pr?3:2})[s.g]||2; // L per cm (from your table)
+const lenOf=i=>len[i]||(S[i].a>=15?10:S[i].a);
+const perOf=i=>cOf(S[i])*lenOf(i);   // YOUR TABLE: litres per fish = rate (L per cm) x the fish's CURRENT length (cm)
+const tank=()=>{const l=+$('#tl').value||0,w=+$('#tw').value||0,h=+$('#tH').value||0;return{l,w,h,L:Math.round(l*w*h/1000*.9),sa:l*w}};
+const maxOf=(i,t)=>{const v=Math.floor(t.L/perOf(i));return Math.max(0,S[i].f.includes('s')?Math.min(v,1):v)};
+const r1=x=>Math.round(x*10)/10;
+const mxTxt=(i,t)=>`${T('أقصى عدد|Max fish')}: <b>${maxOf(i,t)}</b> · ${T('لتر لكل سمكة|litres per fish')}: ${r1(perOf(i))}`;
+function rSum(){const t=tank();$('#lv').textContent=t.L;
  const ch=S.map((s,i)=>({s,i,n:cnt[i]||0})).filter(x=>x.n),tot=ch.reduce((a,x)=>a+x.n,0);
- const need=ch.length?Math.round(Math.max(ch.reduce((a,x)=>a+x.n*clOf(x.i),0),...ch.map(x=>flOf(x.i)))):0,ld=Math.round(need/L*100),k=ld<=85?'var(--gr)':ld<=100?'var(--am)':'var(--rd)';
+ const vol=r1(ch.reduce((a,x)=>a+x.n*perOf(x.i),0)),ld=t.L?Math.round(vol/t.L*100):0;
+ const k=ld<=85?'var(--gr)':ld<=100?'var(--am)':'var(--rd)';
  $('#lb').style.width=Math.min(ld,100)+'%';$('#lb').style.setProperty('--k',k);$('#lt').style.color=k;
- $('#lt').textContent=tot?`${ld}% — ${T('المطلوب ≈|Needed ≈')} ${need} L — ${ld<=85?T('مريح ✅|Comfortable ✅'):ld<=100?T('شبه ممتلئ ⚠️|Nearly full ⚠️'):T('مزدحم ❌|Overstocked ❌')}`:T('أضف أسماكًا واكتب طول كل نوع لترى الحمل.|Add fish and set each length to see the load.');
- const w=[];ch.forEach(x=>{const s=x.s;
-  if(L<flOf(x.i))w.push(['r',`${nm(s)}: الحوض أقل من الحد الأدنى لهذا الحجم (${flOf(x.i)} لتر)|${nm(s)}: tank is below the minimum for this size (${flOf(x.i)} L)`]);
-  if(s.sc>1&&x.n<s.sc)w.push(['a',`${nm(s)}: تحتاج مجموعة لا تقل عن ${s.sc} أسماك|${nm(s)}: needs a group of at least ${s.sc}`]);
-  if(s.f.includes('s')&&x.n>1)w.push(['r',`${nm(s)}: تُربّى سمكة واحدة فقط من النوع لأن الذكور تتقاتل حتى الموت|${nm(s)}: keep only ONE per tank; they fight to the death`]);
+ $('#lt').textContent=tot?`${ld}% — ${ld<=85?T('مريح ✅|Comfortable ✅'):ld<=100?T('شبه ممتلئ ⚠️|Nearly full ⚠️'):T('مزدحم ❌|Overstocked ❌')} · ${T('المطلوب|Needed')}: ${vol} / ${t.L} L`:T('أدخل أبعاد الحوض، ثم أضف أسماكًا واكتب طول كل نوع.|Enter the tank size, add fish and set each length.');
+ const w=[];
+ ch.forEach(x=>{const s=x.s;
+  if(s.sc>1&&x.n<s.sc)w.push(['a',`${nm(s)}: أسماك تعيش في مجموعات، والأقل المناسب ${s.sc}|${nm(s)}: shoaling fish; keep at least ${s.sc}`]);
+  if(s.f.includes('s')&&x.n>1)w.push(['r',`${nm(s)}: سمكة واحدة فقط من النوع لأن الذكور تتقاتل حتى الموت|${nm(s)}: keep only ONE; they fight to the death`]);
   if(s.f.includes('b'))w.push(['a',`${nm(s)}: تحتاج ماءً قليل الملوحة عند البلوغ|${nm(s)}: needs brackish water as an adult`])});
  for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++){const r=pair(ch[i].s,ch[j].s,lenOf(ch[i].i),lenOf(ch[j].i)).is.find(x=>x[0]==='r');if(r)w.push(['r',`${nm(ch[i].s)} + ${nm(ch[j].s)}: ${T(r[1])}`])}
  $('#sw').innerHTML=w.map(x=>`<div class="is ${x[0]}">${x[1].includes('|')?T(x[1]):x[1]}</div>`).join('')}
-function rGrid(){const L=+$('#lit').value,q=$('#sq').value.toLowerCase().trim();
- $('#cg').innerHTML=S.map((s,i)=>({s,i})).filter(x=>(cnt[x.i]||0)||hit(x.s,q)).slice(0,48).map(x=>{const n=cnt[x.i]||0,i=x.i;return`<div class="mc${n?' on':''}"><div class="mh">${ph(x.s)}<b>${nm(x.s)}</b></div><div class="mr"><label>${T('الطول الحالي|Current length')} <input class="ln" type="number" data-i="${i}" min="1" max="${x.s.b}" step="0.5" value="${lenOf(i)}" inputmode="decimal"> cm</label></div><div class="mr"><small id="mx${i}">${mxTxt(i,L)}</small><span class="cc2"><button class="pm" data-i="${i}" data-d="-1" aria-label="-">−</button><b>${n}</b><button class="pm" data-i="${i}" data-d="1" aria-label="+">+</button></span></div></div>`}).join('');watch($('#cg'))}
+function rGrid(){const t=tank(),q=$('#sq').value.toLowerCase().trim();
+ $('#cg').innerHTML=S.map((s,i)=>({s,i})).filter(x=>(cnt[x.i]||0)||hit(x.s,q)).slice(0,48).map(x=>{const n=cnt[x.i]||0,i=x.i;return`<div class="mc${n?' on':''}"><div class="mh">${ph(x.s)}<b>${nm(x.s)}</b></div><div class="mr"><label>${T('الطول الحالي|Current length')} <input class="ln" type="number" data-i="${i}" min="1" max="${x.s.b}" step="0.5" value="${lenOf(i)}" inputmode="decimal"> cm</label></div><div class="mr"><small id="mx${i}">${mxTxt(i,t)}</small><span class="cc2"><button class="pm" data-i="${i}" data-d="-1" aria-label="-">−</button><b>${n}</b><button class="pm" data-i="${i}" data-d="1" aria-label="+">+</button></span></div></div>`}).join('');watch($('#cg'))}
 function rStock(){rGrid();rSum()}
 $('#cg').onclick=e=>{const b=e.target.closest('.pm');if(!b)return;cnt[b.dataset.i]=Math.max(0,(cnt[b.dataset.i]||0)+ +b.dataset.d);rStock()};
-$('#cg').oninput=e=>{const x=e.target.closest('.ln');if(!x)return;const i=+x.dataset.i;len[i]=cl(parseFloat(x.value)||1,1,S[i].b);const m=$('#mx'+i);if(m)m.innerHTML=mxTxt(i,+$('#lit').value);rSum()};
-$('#lit').oninput=rStock;$('#sq').oninput=rStock;
+$('#cg').oninput=e=>{const x=e.target.closest('.ln');if(!x)return;const i=+x.dataset.i;len[i]=cl(parseFloat(x.value)||1,1,S[i].b);const m=$('#mx'+i);if(m)m.innerHTML=mxTxt(i,tank());rSum()};
+['tl','tw','tH'].forEach(id=>$('#'+id).oninput=rStock);$('#sq').oninput=rStock;
 // ---- diseases: name | symptoms | cause | steps
 const SY=`ws|بقع بيضاء كالملح|White salt-like spots
 gd|غبار ذهبي على الجلد|Gold dust on skin
@@ -367,19 +399,18 @@ $('#cl').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;log.splic
 $('#clr').onclick=()=>{if(confirm(T('مسح كل السجل؟|Clear the whole log?'))){log=[];stat(save());rCyc()}};
 ['fa','fn','f3'].forEach((id,i)=>$('#'+id).addEventListener('input',()=>rParam('ant'[i])));
 // ---- species guide
-let q='',fg='all';const GR=[['all','الكل|All'],['fw','مياه عذبة|Freshwater'],['mar','مياه مالحة|Saltwater'],['cic','سيكلد|Cichlids'],['1','سهل|Easy'],['3','صعب|Hard']];
+let q='',fg='all';const GR=[['all','الكل|All'],['cic','سيكلد|Cichlids'],['1','سهل|Easy'],['3','صعب|Hard']];
 function rWiki(){$('#fc').innerHTML=GR.map(g=>`<button class="chip t${fg===g[0]?' on':''}" data-i="${g[0]}">${T(g[1])}</button>`).join('');
- const l=S.filter(s=>hit(s,q)&&(fg==='all'||(fg==='fw'?s.g!=='mar':fg==='mar'?s.g==='mar':fg==='cic'?s.g==='cic':s.df==fg)));
+ const l=S.filter(s=>hit(s,q)&&(fg==='all'||(fg==='cic'?s.g==='cic':s.df==fg)));
  $('#wc').textContent=T(`${l.length} من ${S.length} نوع|${l.length} of ${S.length} species`);
  $('#wg').innerHTML=l.map(s=>`<button class="sp" data-i="${S.indexOf(s)}">${ph(s)}<div class="i"><b>${nm(s)}</b><small>${s.sci}</small><span class="tg">${sz(s)} cm</span><span class="tg">${s.t1}–${s.t2}°C</span><span class="tg">${T(DF[s.df])}</span></div></button>`).join('')||`<p>${T('لا نتائج.|No results.')}</p>`;watch($('#wg'))}
 $('#fc').onclick=e=>{const b=e.target.closest('.chip');if(b){fg=b.dataset.i;rWiki()}};$('#q').oninput=e=>{q=e.target.value.toLowerCase().trim();rWiki()};
-async function openSp(i){const s=S[i],d=$('#dlg');
- d.innerHTML=`${ph(s)}<div class="bd"><h2>${nm(s)}</h2><small style="color:var(--mu)"><i>${s.sci}</i></small><p id="ex" style="margin:.6rem 0;color:var(--mu);font-size:.9rem">…</p>`+
- [['📏 حجم البالغ|📏 Adult size',sz(s)+' cm'],['🌡️ الحرارة|🌡️ Temp',s.t1+'–'+s.t2+' °C'],['💧 pH',s.p1+'–'+s.p2],['⭐ الصعوبة|⭐ Difficulty',T(DF[s.df])],['😠 الطباع|😠 Temperament',T(TM[s.tm])],['🛁 أقل حوض|🛁 Min tank',s.mn+' L'],['👥 العدد|👥 Group',s.f.includes('s')?T('سمكة واحدة فقط|One only'):s.sc>1?s.sc+'+':T('منفردة أو زوج|Single or pair')]].map(r=>`<div class="rw"><span>${T(r[0])}</span><b>${r[1]}</b></div>`).join('')+
+function openSp(i){const s=S[i],d=$('#dlg');
+ d.innerHTML=`${ph(s)}<div class="bd"><h2>${nm(s)}</h2><small style="color:var(--mu)"><i>${s.sci}</i></small><p style="margin:.7rem 0;line-height:1.95;font-size:.95rem">${T(DESC[s.en]||'')}</p>`+
+ [['📏 حجم البالغ|📏 Adult size',sz(s)+' cm'],['🌡️ الحرارة|🌡️ Temp',s.t1+'–'+s.t2+' °C'],['💧 pH',s.p1+'–'+s.p2],['⭐ الصعوبة|⭐ Difficulty',T(DF[s.df])],['😠 الطباع|😠 Temperament',T(TM[s.tm])],['👥 العدد|👥 Group',s.f.includes('s')?T('سمكة واحدة فقط|One only'):s.sc>1?s.sc+'+':T('منفردة أو زوج|Single or pair')]].map(r=>`<div class="rw"><span>${T(r[0])}</span><b>${r[1]}</b></div>`).join('')+
  (s.f.includes('j')?`<div class="is a">${T(`تُباع صغيرة لكنها تصل ${sz(s)} سم — جهّز لها حجم البالغ من البداية.|Sold small but grows to ${sz(s)} cm — plan for the adult size from day one.`)}</div>`:'')+
  `<button class="btn" style="width:100%;margin-top:1rem" id="x">${T('إغلاق|Close')}</button></div>`;
- d.showModal();$('#x').onclick=()=>d.close();watch(d);const o=await summary(s,lang);
- $('#ex').textContent=o.ex?(o.fb?T('(الملخص متاح بالإنجليزية فقط) |(Summary available in English only) '):'')+o.ex.slice(0,300)+'…':T('تعذّر تحميل الوصف — تأكد من اتصال الإنترنت.|Description could not be loaded — check your connection.')}
+ d.showModal();$('#x').onclick=()=>d.close();watch(d)}
 $('#wg').onclick=e=>{const c=e.target.closest('.sp');if(c)openSp(+c.dataset.i)};$('#dlg').onclick=e=>{if(e.target.id==='dlg')e.target.close()};
 // ---- shell
 $$('.tab[data-p]:not([disabled])').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('on'));$$('.pn').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('#'+t.dataset.p).classList.add('on');if(t.dataset.p==='p2')rStock()});
@@ -390,7 +421,7 @@ function apply(){document.documentElement.lang=lang;document.documentElement.dir
  $$('[data-t]').forEach(e=>e.innerHTML=T(e.dataset.t));$$('[data-p]:not(.tab)').forEach(e=>e.placeholder=T(e.dataset.p));bCompat();rCompat();rStock();rDiag();rInfo();rCyc();stat(save());rWiki()}
 $('#lg').onclick=()=>{lang=lang==='ar'?'en':'ar';apply()};
 $('#hs').onsubmit=e=>{e.preventDefault();$('#q').value=$('#hq').value;q=$('#q').value.toLowerCase().trim();fg='all';rWiki();$('#wiki').scrollIntoView({behavior:'smooth'})};
-$('#mos').innerHTML=['Betta splendens','Symphysodon aequifasciatus','Carassius auratus','Pterophyllum scalare','Amphiprion ocellaris','Cyprinus rubrofuscus'].map(c=>ph(S.find(s=>s.sci===c))).join('');watch($('#mos'));
+$('#mos').innerHTML=['Betta splendens','Symphysodon aequifasciatus','Carassius auratus','Pterophyllum scalare','Poecilia reticulata','Cyprinus rubrofuscus'].map(c=>ph(S.find(s=>s.sci===c))).join('');watch($('#mos'));
 theme(th);apply();loadImages();
 </script>
 </body>
